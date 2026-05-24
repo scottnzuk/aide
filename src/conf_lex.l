@@ -129,6 +129,11 @@ LOG_LEVEL lex_log_level = LOG_LEVEL_DEBUG;
   return('=');
 }
 
+<EXPREQUHUNT>\+ {
+  log_msg(LOG_LEVEL_ERROR,"%s:%d: group modification with '+' after a group name is no longer supported since AIDE v0.19. Redefine the whole group with '=' instead (line: '%s')", conf_filename, conf_linenumber, conf_linebuf);
+  exit(INVALID_CONFIGURELINE_ERROR);
+}
+
 <EXPR>0 { /* no restriction */
   LOG_LEX_TOKEN(lex_log_level, '0', conftext)
   return ('0');
@@ -481,8 +486,23 @@ LOG_LEVEL lex_log_level = LOG_LEVEL_DEBUG;
   return (CONFIGOPTION);
 }
 
+<CONFIG>"summarize_changes" {
+  log_msg(LOG_LEVEL_ERROR,"%s:%d: 'summarize_changes' config option has been removed in AIDE v0.19. Use 'report_summarize_changes' instead (line: '%s')", conf_filename, conf_linenumber, conf_linebuf);
+  exit(INVALID_CONFIGURELINE_ERROR);
+}
+
 <CONFIG>[a-z]+(_[a-z]+)+ {
   log_msg(LOG_LEVEL_ERROR,"%s:%d: unknown config option: '%s' (line: '%s')", conf_filename, conf_linenumber, conftext, conf_linebuf);
+  exit(INVALID_CONFIGURELINE_ERROR);
+}
+
+<CONFIG>"grouped" {
+  log_msg(LOG_LEVEL_ERROR,"%s:%d: 'grouped' config option has been removed in AIDE v0.19. Use 'report_grouped' instead (line: '%s')", conf_filename, conf_linenumber, conf_linebuf);
+  exit(INVALID_CONFIGURELINE_ERROR);
+}
+
+<CONFIG>"database" {
+  log_msg(LOG_LEVEL_ERROR,"%s:%d: 'database' config option has been removed in AIDE v0.19. Use 'database_in' instead (line: '%s')", conf_filename, conf_linenumber, conf_linebuf);
   exit(INVALID_CONFIGURELINE_ERROR);
 }
 
